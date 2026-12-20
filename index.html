@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
+<head>  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Krillion</title>
   <style>
@@ -101,7 +100,6 @@
     let left = 30;
     let order = [];
 
-    // A seeded random-number generator: the same code produces the same sequence.
     function rng(seed) {
       let h = 0;
       for (const c of seed) {
@@ -128,10 +126,10 @@
       return s.toLowerCase()
         .replace(/[^a-z0-9 ]/g, "")
         .replace(/^(a|an|the) /, "")
-        .trim();
+        .trim()
+        .replace(/(es|s)$/, "");
     }
 
-    // Levenshtein distance, used to allow small spelling differences.
     function lev(a, b) {
       const d = Array.from(
         { length: a.length + 1 },
@@ -166,14 +164,22 @@
       let b = null;
       for (const k in q.a) {
         const kk = norm(k);
-        if (kk === n || (n.length > 5 && lev(kk, n) <= 1)) {
+        if (
+          kk === n ||
+          (n.length > 3 && lev(kk, n) <= 1) ||
+          (kk.length > 3 && n.includes(kk))
+        ) {
           b = q.a[k];
           break;
         }
       }
 
-      const r = b ? b[0] : 90;
-      const p = b ? b[1] : 40;
+      if (!b) {
+        return { r: 80, p: 10, pts: 8 };
+      }
+
+      const r = b[0];
+      const p = b[1];
       return { r, p, pts: Math.round(r * p / 100) };
     }
 
