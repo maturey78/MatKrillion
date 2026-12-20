@@ -1,324 +1,62 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Krillion</title>
-  <style>
-    body {
-      font-family: sans-serif;
-      max-width: 420px;
-      margin: auto;
-      padding: 16px;
-    }
-    button, input, textarea {
-      font-size: 16px;
-      padding: 12px;
-      width: 100%;
-      box-sizing: border-box;
-      margin: 6px 0;
-    }
-    textarea {
-      height: 100px;
-      font-family: monospace;
-    }
-    h1 { margin: 0; }
-    .big { font-size: 40px; text-align: center; }
-    small { color: #666; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matkrillion</title>
+    <style>
+        body { margin: 0; font-family: sans-serif; background: #111; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; }
+        #banner { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 3rem; font-weight: bold; z-index: 100; animation: flash 0.5s infinite alternate; background: #fff; color: #000; }
+        #banner.red { background: #b30000; color: #fff; }
+        @keyframes flash { 0% { opacity: 1; } 100% { opacity: 0.3; } }
+        .hidden { display: none !important; }
+        #game-container { text-align: center; }
+        input { font-size: 1.5rem; padding: 0.5rem; }
+    </style>
 </head>
 <body>
-  <div id="app"></div>
 
-  <script>
-    const DEFAULT_Q = [
-      {
-        q: "Name something you'd find in a junk drawer",
-        a: {
-          batteries: [30, 95], tape: [25, 95], scissors: [35, 90],
-          keys: [20, 95], "rubber bands": [30, 95],
-          "takeaway menus": [55, 85], pens: [15, 95], string: [50, 85],
-          buttons: [70, 80], screws: [40, 90], torch: [45, 85],
-          matches: [50, 85], "birthday candles": [65, 85], eggs: [95, 2]
+<div id="banner">WELCOME TO MATKRILLION</div>
+
+<div id="game-container" class="hidden">
+    <p>Enter a single word:</p>
+    <input type="text" id="answer-input" autocomplete="off">
+    <button onclick="submitAnswer()">Submit</button>
+    <p id="score-display"></p>
+</div>
+
+<script src="words.js"></script>
+<script>
+    setTimeout(() => {
+        document.getElementById('banner').classList.add('hidden');
+        document.getElementById('game-container').classList.remove('hidden');
+    }, 3000);
+
+    // Flashing effect logic
+    setInterval(() => {
+        document.getElementById('banner').classList.toggle('red');
+    }, 500);
+
+    function submitAnswer() {
+        const input = document.getElementById('answer-input').value.trim();
+        if (input.split(' ').length > 1 || input === "") {
+            alert("Please enter exactly one word.");
+            return;
         }
-      },
-      {
-        q: "Name something that is red",
-        a: {
-          apple: [5, 100], "fire engine": [10, 100], tomato: [12, 100],
-          strawberry: [15, 100], ladybird: [35, 95], "post box": [40, 100],
-          ruby: [55, 100], "manchester united shirt": [50, 90],
-          cardinal: [60, 95], beetroot: [70, 95], mars: [65, 95],
-          blood: [20, 100], rose: [10, 100], "stop sign": [25, 100],
-          poppy: [30, 100], cherry: [20, 100], chilli: [30, 100],
-          tulip: [50, 95], "red panda": [80, 90], sunset: [60, 85]
+        calculateScore(input.toLowerCase());
+    }
+
+    function calculateScore(word) {
+        const index = wordList.indexOf(word);
+        if (index === -1) {
+            document.getElementById('score-display').innerText = "Word not in database. Score: 0";
+            return;
         }
-      },
-      {
-        q: "Name a job that starts with P",
-        a: {
-          plumber: [10, 100], "police officer": [10, 100],
-          pilot: [15, 100], painter: [15, 100], postman: [20, 100],
-          pharmacist: [30, 100], photographer: [30, 100],
-          paramedic: [35, 100], professor: [35, 100],
-          plasterer: [50, 100], politician: [40, 100],
-          programmer: [40, 100], puppeteer: [85, 100],
-          perfumer: [90, 100], paleontologist: [85, 100],
-          podiatrist: [80, 100], "pastry chef": [70, 100],
-          "piano tuner": [90, 100]
-        }
-      },
-      {
-        q: "Name something you'd find in a kitchen",
-        a: {
-          kettle: [5, 100], fridge: [5, 100], knife: [8, 100],
-          toaster: [10, 100], spatula: [25, 100], colander: [35, 100],
-          whisk: [30, 100], "garlic press": [60, 100],
-          mandoline: [75, 100], "tea towel": [20, 100],
-          apron: [40, 100], oven: [5, 100], sieve: [30, 100],
-          pestle: [55, 100], "rolling pin": [35, 100],
-          ladle: [30, 100], "kitchen scales": [40, 100],
-          "fire extinguisher": [70, 80], cookbook: [40, 100],
-          "egg timer": [60, 100], bin: [15, 100]
-        }
-      },
-      {
-        q: "Name a famous Paul",
-        a: {
-          mccartney: [5, 100], newman: [30, 100], walker: [35, 100],
-          scholes: [45, 100], pogba: [40, 100], rudd: [55, 100],
-          simon: [45, 100], hollywood: [60, 100],
-          gascoigne: [40, 100], weller: [70, 100],
-          giamatti: [75, 100], cezanne: [80, 100],
-          revere: [70, 100], dano: [85, 100], mescal: [55, 100]
-        }
-      }
-    ];
-
-    let Q = DEFAULT_Q.slice();
-    const app = document.getElementById("app");
-    let code = location.hash.slice(1) ||
-      ("KR-" + (1000 + Math.floor(Math.random() * 9000)));
-    let name = "";
-    let i = 0;
-    let res = [];
-    let tm = null;
-    let left = 30;
-    let order = [];
-
-    function rng(seed) {
-      let h = 0;
-      for (const c of seed) {
-        h = (h * 31 + c.charCodeAt(0)) >>> 0;
-      }
-      return () => {
-        h = (h * 1664525 + 1013904223) >>> 0;
-        return h / 4294967296;
-      };
+        // Logarithmic score calculation where lower index (more common) yields lower points
+        const score = Math.max(1, Math.round(100 - (Math.log(index + 1) / Math.log(wordList.length)) * 100));
+        document.getElementById('score-display').innerText = `Rarity Score: ${score}`;
     }
+</script>
 
-    function mix() {
-      const random = rng(code);
-      const questions = Q.slice();
-
-      for (let k = questions.length - 1; k > 0; k--) {
-        const j = Math.floor(random() * (k + 1));
-        [questions[k], questions[j]] = [questions[j], questions[k]];
-      }
-      return questions;
-    }
-
-    function norm(s) {
-      return s.toLowerCase()
-        .replace(/[^a-z0-9 ]/g, "")
-        .replace(/^(a|an|the) /, "")
-        .trim()
-        .replace(/(es|s)$/, "");
-    }
-
-    function lev(a, b) {
-      const d = Array.from(
-        { length: a.length + 1 },
-        () => Array(b.length + 1).fill(0)
-      );
-
-      for (let x = 0; x <= a.length; x++) d[x][0] = x;
-      for (let y = 0; y <= b.length; y++) d[0][y] = y;
-
-      for (let x = 1; x <= a.length; x++) {
-        for (let y = 1; y <= b.length; y++) {
-          d[x][y] = Math.min(
-            d[x - 1][y] + 1,
-            d[x][y - 1] + 1,
-            d[x - 1][y - 1] + (a[x - 1] === b[y - 1] ? 0 : 1)
-          );
-        }
-      }
-      return d[a.length][b.length];
-    }
-
-    function esc(s) {
-      const d = document.createElement("div");
-      d.textContent = s;
-      return d.innerHTML;
-    }
-
-    function score(q, ans) {
-      const n = norm(ans);
-      if (!n) return { r: 0, p: 0, pts: 0 };
-
-      let b = null;
-      for (const k in q.a) {
-        const kk = norm(k);
-        if (
-          kk === n ||
-          (n.length > 3 && lev(kk, n) <= 1) ||
-          (kk.length > 3 && n.includes(kk))
-        ) {
-          b = q.a[k];
-          break;
-        }
-      }
-
-      if (!b) {
-        return { r: 80, p: 10, pts: 8 };
-      }
-
-      const r = b[0];
-      const p = b[1];
-      return { r, p, pts: Math.round(r * p / 100) };
-    }
-
-    function home() {
-      const saved = localStorage.getItem("klink") || "";
-      const savedQ = localStorage.getItem("kcustom") || "";
-      app.innerHTML =
-        '<h1>Krillion</h1>' +
-        '<p>Give the rarest answer that is still believable. ' +
-        '30 seconds per question. Score = rarity x plausibility.</p>' +
-        '<input id="n" placeholder="Your name" autocomplete="off">' +
-        '<input id="c" value="' + esc(code) + '" autocomplete="off">' +
-        '<small>Game code: friends who use the same code get the same questions.</small>' +
-        '<input id="l" placeholder="Hosted game address (for sharing)" value="' +
-        esc(saved) + '" autocomplete="off">' +
-        '<textarea id="custom" placeholder="Optional: Paste custom JSON questions here"></textarea>' +
-        '<button id="go">Start</button>';
-
-      document.getElementById("custom").value = savedQ;
-
-      document.getElementById("go").onclick = () => {
-        name = document.getElementById("n").value.trim();
-        if (!name) {
-          alert("Enter your name");
-          return;
-        }
-
-        const customInput = document.getElementById("custom").value.trim();
-        localStorage.setItem("kcustom", customInput);
-
-        if (customInput) {
-          try {
-            const parsed = JSON.parse(customInput);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-              Q = parsed;
-            }
-          } catch (e) {
-            console.warn("Invalid custom JSON, using defaults:", e);
-            Q = DEFAULT_Q.slice();
-          }
-        } else {
-          Q = DEFAULT_Q.slice();
-        }
-
-        code = document.getElementById("c").value.trim() || code;
-        localStorage.setItem(
-          "klink",
-          document.getElementById("l").value.trim()
-        );
-        order = mix();
-        i = 0;
-        res = [];
-        ask();
-      };
-    }
-
-    function ask() {
-      left = 30;
-      app.innerHTML =
-        '<small>Question ' + (i + 1) + " of " + order.length + "</small>" +
-        '<div class="big" id="t">30</div>' +
-        "<h2>" + esc(order[i].q) + "</h2>" +
-        '<input id="a" placeholder="Type your answer" autocomplete="off" ' +
-        'autocorrect="off" autocapitalize="off" spellcheck="false">' +
-        '<button id="s">Submit</button>';
-
-      const inp = document.getElementById("a");
-      inp.focus();
-      inp.onkeydown = e => {
-        if (e.key === "Enter") done();
-      };
-      document.getElementById("s").onclick = done;
-
-      clearInterval(tm);
-      tm = setInterval(() => {
-        left--;
-        const timer = document.getElementById("t");
-        if (timer) timer.textContent = left;
-        if (left <= 0) done();
-      }, 1000);
-    }
-
-    function done() {
-      if (!tm) return;
-      clearInterval(tm);
-      tm = null;
-
-      const answerInput = document.getElementById("a");
-      const v = answerInput ? answerInput.value : "";
-      const s = score(order[i], v);
-      res.push(s);
-
-      app.innerHTML =
-        "<h2>" + esc(v || "(no answer)") + "</h2>" +
-        "<p>Rarity: " + s.r +
-        "<br>Plausibility: " + s.p +
-        "<br><b>Points: " + s.pts + "</b></p>" +
-        '<button id="nx">' +
-        (i + 1 < order.length ? "Next question" : "See my total") +
-        "</button>";
-
-      document.getElementById("nx").onclick = () => {
-        i++;
-        if (i < order.length) ask();
-        else fin();
-      };
-    }
-
-    function fin() {
-      const tot = res.reduce((a, b) => a + b.pts, 0);
-      const link = (localStorage.getItem("klink") || "").split("#")[0];
-      const msg =
-        name + " scored " + tot + " points in Krillion!\n" +
-        "Rounds: " + res.map(r => r.pts).join(", ") + "\n" +
-        "Game code: " + code + "\n" +
-        (link ? "Play with me: " + link + "#" + code : "");
-
-      app.innerHTML =
-        "<h1>" + tot + " points</h1>" +
-        "<p>Rounds: " + res.map(r => r.pts).join(", ") + "</p>" +
-        '<button id="w">Share on WhatsApp</button>' +
-        '<button id="r">Play again</button>';
-
-      document.getElementById("w").onclick = () => {
-        window.open(
-          "https://wa.me/?text=" + encodeURIComponent(msg),
-          "_blank"
-        );
-      };
-      document.getElementById("r").onclick = home;
-    }
-
-    home();
-  </script>
 </body>
 </html>
