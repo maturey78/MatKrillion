@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>  <meta charset="UTF-8">
+<head>
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Krillion</title>
   <style>
@@ -10,12 +11,16 @@
       margin: auto;
       padding: 16px;
     }
-    button, input {
-      font-size: 18px;
+    button, input, textarea {
+      font-size: 16px;
       padding: 12px;
       width: 100%;
       box-sizing: border-box;
       margin: 6px 0;
+    }
+    textarea {
+      height: 100px;
+      font-family: monospace;
     }
     h1 { margin: 0; }
     .big { font-size: 40px; text-align: center; }
@@ -26,7 +31,7 @@
   <div id="app"></div>
 
   <script>
-    const Q = [
+    const DEFAULT_Q = [
       {
         q: "Name something you'd find in a junk drawer",
         a: {
@@ -90,6 +95,7 @@
       }
     ];
 
+    let Q = DEFAULT_Q.slice();
     const app = document.getElementById("app");
     let code = location.hash.slice(1) ||
       ("KR-" + (1000 + Math.floor(Math.random() * 9000)));
@@ -185,6 +191,7 @@
 
     function home() {
       const saved = localStorage.getItem("klink") || "";
+      const savedQ = localStorage.getItem("kcustom") || "";
       app.innerHTML =
         '<h1>Krillion</h1>' +
         '<p>Give the rarest answer that is still believable. ' +
@@ -194,13 +201,33 @@
         '<small>Game code: friends who use the same code get the same questions.</small>' +
         '<input id="l" placeholder="Hosted game address (for sharing)" value="' +
         esc(saved) + '" autocomplete="off">' +
+        '<textarea id="custom" placeholder="Optional: Paste custom JSON questions here"></textarea>' +
         '<button id="go">Start</button>';
+
+      document.getElementById("custom").value = savedQ;
 
       document.getElementById("go").onclick = () => {
         name = document.getElementById("n").value.trim();
         if (!name) {
           alert("Enter your name");
           return;
+        }
+
+        const customInput = document.getElementById("custom").value.trim();
+        localStorage.setItem("kcustom", customInput);
+
+        if (customInput) {
+          try {
+            const parsed = JSON.parse(customInput);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              Q = parsed;
+            }
+          } catch (e) {
+            console.warn("Invalid custom JSON, using defaults:", e);
+            Q = DEFAULT_Q.slice();
+          }
+        } else {
+          Q = DEFAULT_Q.slice();
         }
 
         code = document.getElementById("c").value.trim() || code;
